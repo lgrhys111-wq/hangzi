@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>圣诞快乐 · Merry Christmas</title>
+<meta name="description" content="一棵会发光的圣诞树，点一点它，祝你圣诞快乐。">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { height:100%; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: radial-gradient(ellipse at 50% 30%, #14335c 0%, #0a1e3c 55%, #050f22 100%);
+    color:#fff; overflow:hidden; position:relative;
+    display:flex; flex-direction:column; align-items:center;
+  }
+  #snow { position:fixed; inset:0; pointer-events:none; z-index:1; }
+  .moon {
+    position:fixed; top:5vh; right:8vw; width:54px; height:54px; border-radius:50%;
+    background: radial-gradient(circle at 38% 35%, #fffbe8, #f5e3a8 70%);
+    box-shadow: 0 0 34px 10px rgba(245,227,168,.35); z-index:0;
+  }
+  header { z-index:3; text-align:center; padding-top:6vh; pointer-events:none; }
+  header h1 {
+    font-size: clamp(26px, 7.5vw, 42px); letter-spacing:.14em; font-weight:700;
+    background: linear-gradient(180deg, #ffe9a8, #f5b942 60%, #e08a1e);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    text-shadow: 0 0 26px rgba(245,185,66,.0);
+  }
+  header p { margin-top:8px; font-size: clamp(13px, 3.8vw, 16px); color:#cfe2ff; letter-spacing:.3em; }
+  .stage { position:relative; flex:1; width:100%; display:flex; align-items:flex-end; justify-content:center; z-index:2; }
+  .tree-wrap { position:relative; width:min(88vw, 430px); cursor:pointer; }
+  svg { width:100%; height:auto; display:block; }
+  .ground {
+    position:absolute; left:50%; bottom:-6px; transform:translateX(-50%);
+    width:120%; height:34px; border-radius:50%;
+    background: radial-gradient(ellipse at center, rgba(255,255,255,.85), rgba(255,255,255,.25) 55%, transparent 72%);
+    filter: blur(2px); z-index:-1;
+  }
+  .light { animation: twinkle 1.6s ease-in-out infinite; }
+  @keyframes twinkle { 0%,100% { opacity:1; } 50% { opacity:.25; } }
+  .star-glow { animation: starPulse 2.2s ease-in-out infinite; transform-origin: 200px 36px; }
+  @keyframes starPulse { 0%,100% { transform:scale(1); opacity:.95; } 50% { transform:scale(1.13); opacity:1; } }
+  .burst {
+    position:absolute; width:10px; height:10px; border-radius:50%; pointer-events:none; z-index:5;
+    animation: burstFly .9s ease-out forwards;
+  }
+  @keyframes burstFly {
+    to { transform: translate(var(--dx), var(--dy)) scale(.2); opacity:0; }
+  }
+  footer { z-index:3; text-align:center; padding: 10px 16px 5vh; }
+  .hint { font-size:13px; color:#9fbde8; letter-spacing:.18em; margin-bottom:14px; }
+  button {
+    font-family:inherit; font-size:15px; letter-spacing:.12em; cursor:pointer;
+    color:#fff; background: linear-gradient(180deg, #d63a2f, #a92318);
+    border:1px solid rgba(255,255,255,.35); border-radius:999px; padding:11px 26px;
+    box-shadow: 0 6px 18px rgba(169,35,24,.45);
+  }
+  button:active { transform: scale(.97); }
+  .wish {
+    position:fixed; left:50%; top:38%; transform:translate(-50%,-50%) scale(.8);
+    font-size: clamp(20px, 6vw, 30px); font-weight:700; letter-spacing:.2em; color:#ffe9a8;
+    text-shadow: 0 2px 18px rgba(245,185,66,.65); opacity:0; pointer-events:none; z-index:6;
+    transition: all .35s ease; text-align:center; white-space:nowrap;
+  }
+  .wish.show { opacity:1; transform:translate(-50%,-50%) scale(1); }
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<div class="moon"></div>
+
+<header>
+  <h1>圣诞快乐</h1>
+  <p>MERRY CHRISTMAS</p>
+</header>
+
+<div class="stage">
+  <div class="tree-wrap" id="treeWrap" title="点一点圣诞树">
+    <svg viewBox="0 0 400 470" xmlns="http://www.w3.org/2000/svg" aria-label="圣诞树">
+      <defs>
+        <linearGradient id="leaf" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#2f9e5f"/>
+          <stop offset="1" stop-color="#14663a"/>
+        </linearGradient>
+        <linearGradient id="leaf2" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#37b56b"/>
+          <stop offset="1" stop-color="#1a7a44"/>
+        </linearGradient>
+        <radialGradient id="goldBall" cx="0.35" cy="0.3" r="0.9">
+          <stop offset="0" stop-color="#fff3c4"/>
+          <stop offset="0.55" stop-color="#f5b942"/>
+          <stop offset="1" stop-color="#c47b12"/>
+        </radialGradient>
+        <radialGradient id="redBall" cx="0.35" cy="0.3" r="0.9">
+          <stop offset="0" stop-color="#ffc9c2"/>
+          <stop offset="0.55" stop-color="#e2483a"/>
+          <stop offset="1" stop-color="#9e1f14"/>
+        </radialGradient>
+        <radialGradient id="blueBall" cx="0.35" cy="0.3" r="0.9">
+          <stop offset="0" stop-color="#d3e9ff"/>
+          <stop offset="0.55" stop-color="#5b9bd5"/>
+          <stop offset="1" stop-color="#2c5f94"/>
+        </radialGradient>
+      </defs>
+
+      <!-- star -->
+      <g class="star-glow">
+        <polygon points="200,8 208,26 227,27 213,39 217,58 200,47 183,58 187,39 173,27 192,26"
+                 fill="#ffd94d" stroke="#f5a623" stroke-width="1.5"/>
+        <circle cx="200" cy="36" r="26" fill="rgba(255,217,77,.18)"/>
+      </g>
+
+      <!-- tree layers -->
+      <polygon points="200,42 262,138 138,138" fill="url(#leaf2)"/>
+      <polygon points="200,108 292,232 108,232" fill="url(#leaf)"/>
+      <polygon points="200,182 330,330 70,330" fill="url(#leaf2)"/>
+      <polygon points="200,262 356,404 44,404" fill="url(#leaf)"/>
+
+      <!-- garland -->
+      <path d="M158 128 Q200 148 242 128" stroke="#f5b942" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/>
+      <path d="M132 216 Q200 244 268 216" stroke="#f5b942" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/>
+      <path d="M102 312 Q200 348 298 312" stroke="#f5b942" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/>
+      <path d="M82 386 Q200 424 318 386" stroke="#f5b942" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/>
+
+      <!-- ornaments -->
+      <g id="ornaments">
+        <circle cx="200" cy="96" r="8" fill="url(#redBall)"/>
+        <circle cx="168" cy="128" r="7" fill="url(#goldBall)"/>
+        <circle cx="234" cy="126" r="7" fill="url(#blueBall)"/>
+        <circle cx="146" cy="196" r="8" fill="url(#goldBall)"/>
+        <circle cx="200" cy="176" r="7" fill="url(#redBall)"/>
+        <circle cx="256" cy="198" r="8" fill="url(#goldBall)"/>
+        <circle cx="118" cy="282" r="8" fill="url(#blueBall)"/>
+        <circle cx="176" cy="258" r="7" fill="url(#goldBall)"/>
+        <circle cx="228" cy="262" r="8" fill="url(#redBall)"/>
+        <circle cx="284" cy="286" r="7" fill="url(#goldBall)"/>
+        <circle cx="92" cy="368" r="8" fill="url(#redBall)"/>
+        <circle cx="152" cy="338" r="7" fill="url(#blueBall)"/>
+        <circle cx="204" cy="330" r="8" fill="url(#goldBall)"/>
+        <circle cx="258" cy="342" r="7" fill="url(#redBall)"/>
+        <circle cx="312" cy="372" r="8" fill="url(#blueBall)"/>
+      </g>
+
+      <!-- lights (JS fills) -->
+      <g id="lights"></g>
+
+      <!-- trunk -->
+      <rect x="188" y="404" width="24" height="30" rx="3" fill="#7a4a21"/>
+
+      <!-- gifts -->
+      <g>
+        <rect x="118" y="420" width="46" height="34" rx="3" fill="#c22f24"/>
+        <rect x="136" y="420" width="10" height="34" fill="#ffd94d"/>
+        <rect x="118" y="434" width="46" height="8" fill="#ffd94d"/>
+        <rect x="238" y="426" width="38" height="28" rx="3" fill="#1f6fb4"/>
+        <rect x="252" y="426" width="9" height="28" fill="#ffe9a8"/>
+        <rect x="238" y="438" width="38" height="7" fill="#ffe9a8"/>
+        <rect x="282" y="432" width="30" height="22" rx="3" fill="#2e8b57"/>
+        <rect x="293" y="432" width="8" height="22" fill="#ffd94d"/>
+      </g>
+    </svg>
+    <div class="ground"></div>
+  </div>
+</div>
+
+<div class="wish" id="wish">愿你平安喜乐</div>
+
+<footer>
+  <div class="hint">点一点圣诞树，有惊喜</div>
+  <button id="musicBtn" type="button">♪ 播放圣诞歌</button>
+</footer>
+
+<script>
+(function () {
+  // ---------- lights ----------
+  var colors = ['#ffd94d', '#ff6b5e', '#6ec3ff', '#8dff7a', '#ff9ff3'];
+  var lightsG = document.getElementById('lights');
+  var NS = 'http://www.w3.org/2000/svg';
+  var rows = [
+    { y: 118, n: 3, spread: 34 }, { y: 160, n: 5, spread: 62 },
+    { y: 210, n: 6, spread: 84 }, { y: 262, n: 7, spread: 106 },
+    { y: 318, n: 8, spread: 128 }, { y: 372, n: 9, spread: 148 }
+  ];
+  rows.forEach(function (r, ri) {
+    for (var i = 0; i < r.n; i++) {
+      var x = 200 + (r.n === 1 ? 0 : (i / (r.n - 1) - 0.5) * 2 * r.spread);
+      var c = document.createElementNS(NS, 'circle');
+      c.setAttribute('cx', x); c.setAttribute('cy', r.y + (i % 2 ? 3 : -2));
+      c.setAttribute('r', 4.2);
+      c.setAttribute('fill', colors[(i + ri) % colors.length]);
+      c.setAttribute('class', 'light');
+      c.style.animationDelay = ((i * 0.23 + ri * 0.37) % 1.6) + 's';
+      lightsG.appendChild(c);
+    }
+  });
+
+  // ---------- snow ----------
+  var cv = document.getElementById('snow'), ctx = cv.getContext('2d');
+  var W, H, flakes = [];
+  function resize() {
+    W = cv.width = window.innerWidth; H = cv.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize); resize();
+  for (var i = 0; i < 90; i++) {
+    flakes.push({ x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 2.4,
+                  s: 0.4 + Math.random() * 0.9, drift: Math.random() * Math.PI * 2 });
+  }
+  (function snow() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(255,255,255,.9)';
+    flakes.forEach(function (f) {
+      f.y += f.s; f.drift += 0.008; f.x += Math.sin(f.drift) * 0.5;
+      if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; }
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+    });
+    requestAnimationFrame(snow);
+  })();
+
+  // ---------- tap surprise ----------
+  var wishes = ['愿你平安喜乐', '愿你心想事成', '愿你被世界温柔以待', 'Merry Christmas!', '愿你的 2027 闪闪发光'];
+  var wi = 0, wishEl = document.getElementById('wish');
+  document.getElementById('treeWrap').addEventListener('click', function (e) {
+    var rect = this.getBoundingClientRect();
+    for (var i = 0; i < 16; i++) {
+      var b = document.createElement('div');
+      b.className = 'burst';
+      b.style.background = colors[i % colors.length];
+      b.style.left = (e.clientX - rect.left) + 'px';
+      b.style.top = (e.clientY - rect.top) + 'px';
+      var ang = (Math.PI * 2 * i) / 16, dist = 46 + Math.random() * 60;
+      b.style.setProperty('--dx', Math.cos(ang) * dist + 'px');
+      b.style.setProperty('--dy', Math.sin(ang) * dist + 'px');
+      this.appendChild(b);
+      (function (el) { setTimeout(function () { el.remove(); }, 950); })(b);
+    }
+    wishEl.textContent = wishes[wi % wishes.length]; wi++;
+    wishEl.classList.add('show');
+    clearTimeout(wishEl._t);
+    wishEl._t = setTimeout(function () { wishEl.classList.remove('show'); }, 1500);
+  });
+
+  // ---------- music: Jingle Bells via WebAudio ----------
+  var actx = null, playing = false, timerIds = [];
+  var btn = document.getElementById('musicBtn');
+  var N = { E: 659.25, D: 587.33, C: 523.25, G: 783.99, A: 880.0, B: 987.77, F: 698.46 };
+  var melody = [
+    ['E',1],['E',1],['E',2],['E',1],['E',1],['E',2],
+    ['E',1],['G',1],['C',1.5],['D',0.5],['E',4],
+    ['F',1],['F',1],['F',1.5],['F',0.5],['F',1],['E',1],['E',1],['E',0.5],['E',0.5],
+    ['E',1],['D',1],['D',1],['E',1],['D',2],['G',2]
+  ];
+  var BEAT = 300;
+  function tone(freq, t, dur) {
+    var o = actx.createOscillator(), g = actx.createGain();
+    o.type = 'triangle'; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.22, t + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(actx.destination);
+    o.start(t); o.stop(t + dur + 0.05);
+  }
+  function playLoop() {
+    if (!playing) return;
+    var t = actx.currentTime + 0.06, total = 0;
+    melody.forEach(function (m) {
+      tone(N[m[0]], t + total * BEAT / 1000, m[1] * BEAT / 1000 * 0.92);
+      total += m[1];
+    });
+    timerIds.push(setTimeout(playLoop, total * BEAT + 260));
+  }
+  btn.addEventListener('click', function () {
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    playing = !playing;
+    if (playing) { btn.textContent = '♪ 停止播放'; playLoop(); }
+    else {
+      btn.textContent = '♪ 播放圣诞歌';
+      timerIds.forEach(clearTimeout); timerIds = [];
+    }
+  });
+})();
+</script>
+</body>
+</html>
